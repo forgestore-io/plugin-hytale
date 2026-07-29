@@ -1,3 +1,4 @@
+
 package net.forgestore.hytale.config;
 
 import com.google.gson.Gson;
@@ -20,9 +21,10 @@ public class ForgeStoreConfig {
     private final Path             configFile;
 
     // Config values
-    private String  apiKey        = "";
-    private String  storeId       = "";
-    private String  apiUrl        = "https://forgestore.net/api/v1";
+    private String  apiKey        = "";     // legacy
+    private String  secretKey     = "";
+    private String  storeId       = "";     // legacy (plus requis)
+    private String  apiUrl        = "https://forgestore.net/api/plugin";
     private int     pollInterval  = 30;   // seconds
     private boolean debugMode     = false;
 
@@ -40,6 +42,7 @@ public class ForgeStoreConfig {
             ConfigData data = GSON.fromJson(reader, ConfigData.class);
             if (data != null) {
                 apiKey       = data.api_key       != null ? data.api_key       : "";
+                secretKey    = data.secret_key    != null ? data.secret_key    : "";
                 storeId      = data.store_id      != null ? data.store_id      : "";
                 apiUrl       = data.api_url       != null ? data.api_url       : apiUrl;
                 pollInterval = data.poll_interval > 0    ? data.poll_interval  : pollInterval;
@@ -77,12 +80,14 @@ public class ForgeStoreConfig {
     }
 
     public boolean isConfigured() {
-        return !apiKey.isBlank() && !storeId.isBlank();
+        return !getSecretKey().isBlank();
     }
 
     // ── Getters ───────────────────────────────────────────────
 
     public String  getApiKey()       { return apiKey;       }
+    /** Clé secrète du store (Settings → Developers). Compat: retombe sur api_key. */
+    public String  getSecretKey()    { return !secretKey.isBlank() ? secretKey : apiKey; }
     public String  getStoreId()      { return storeId;      }
     public String  getApiUrl()       { return apiUrl;       }
     public int     getPollInterval() { return pollInterval; }
@@ -93,7 +98,8 @@ public class ForgeStoreConfig {
     private static class ConfigData {
         String  api_key       = "";
         String  store_id      = "";
-        String  api_url       = "https://forgestore.net/api/v1";
+        String  api_url       = "https://forgestore.net/api/plugin";
+        String  secret_key    = "";
         int     poll_interval = 30;
         boolean debug_mode    = false;
     }
